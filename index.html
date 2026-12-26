@@ -153,7 +153,23 @@ const SPOTS=[['ent','Main Entrance','ent'],['lob','McCormick Place Lobby','lob']
  ['u4','Top of escalators, Level 4','u4'],['n426','N426','n426'],['n427','N427','n427'],['yy','Young Youth, Level 4','yy'],['y5','Young Youth, Level 5','y5'],['day','Daycare','day'],['b2','Escalators by Daycare, Level 2','b2'],['sch','School','sch'],['d1','Escalators by School, Level 1','d1'],
  ['hy','Hyatt Hotel lobby','hy'],['hyab','Hyatt Ballroom AB','hyb'],['hycde','Hyatt Ballrooms CDE','hyb'],['hyde','Hyatt Hyde Park Room',''],['grant','Hyatt Grant Room','']];
 // Readings collected in the building: {id, lat, lon, acc, alt, altAcc}. Paste results from the Record rooms screen here.
-const GPS=[];
+// First set: Level 1 and the Hyatt ballrooms, December 26, 2026, one iPhone. Left out because they don't match where the spot is: Gate 3, lobby escalators, lobby elevator.
+const GPS=[{"id":"hyab","lat":41.851623,"lon":-87.61795,"acc":12.7,"alt":189.6,"altAcc":3},
+ {"id":"hycde","lat":41.851504,"lon":-87.617972,"acc":13.1,"alt":188.8,"altAcc":3},
+ {"id":"ent","lat":41.851136,"lon":-87.618188,"acc":19.6,"alt":183.4,"altAcc":3},
+ {"id":"lob","lat":41.851277,"lon":-87.618365,"acc":10.7,"alt":183.2,"altAcc":3},
+ {"id":"s100","lat":41.851255,"lon":-87.618223,"acc":15.3,"alt":182.5,"altAcc":6.5},
+ {"id":"bc","lat":41.851228,"lon":-87.618052,"acc":17.2,"alt":182.6,"altAcc":3},
+ {"id":"s101","lat":41.850515,"lon":-87.618251,"acc":17.4,"alt":183.7,"altAcc":3},
+ {"id":"s102a","lat":41.85027,"lon":-87.618255,"acc":14.5,"alt":183.6,"altAcc":3},
+ {"id":"s102bc","lat":41.849636,"lon":-87.618248,"acc":17,"alt":183.5,"altAcc":3},
+ {"id":"s102d","lat":41.849579,"lon":-87.618276,"acc":17.2,"alt":183.5,"altAcc":3},
+ {"id":"s103abc","lat":41.84935,"lon":-87.618215,"acc":16.8,"alt":183.6,"altAcc":3},
+ {"id":"s104","lat":41.849256,"lon":-87.618187,"acc":13.4,"alt":183.6,"altAcc":3},
+ {"id":"s105a","lat":41.848725,"lon":-87.617697,"acc":14.4,"alt":183.6,"altAcc":3},
+ {"id":"s105bc","lat":41.848681,"lon":-87.617677,"acc":17.4,"alt":183.4,"altAcc":30},
+ {"id":"s105d","lat":41.848656,"lon":-87.617547,"acc":11.3,"alt":183.3,"altAcc":3},
+ {"id":"s106","lat":41.848611,"lon":-87.617526,"acc":17.6,"alt":183.3,"altAcc":30}];
 let mine=[];try{const x=JSON.parse(localStorage.getItem('saffa.spots'));if(Array.isArray(x))mine=x}catch{}
 // Hallway walks between two spots: {from, to, pts:[[lat, lon, acc, alt or null]]}
 let walks=[];try{const x=JSON.parse(localStorage.getItem('saffa.walks'));if(Array.isArray(x))walks=x}catch{}
@@ -293,7 +309,8 @@ function record(i){
  // Phones get more precise over time. Stop once the reading is usable and no longer improving. A weak one gets the full minute.
  const began=Date.now();let best=Infinity,better=began;
  const save=()=>{if(!got.length)return stop('No location came through. Try again.');const b=blend(got),n=(x,d)=>x==null?null:+x.toFixed(d);
-  mine.push({id:i,lat:n(b.lat,6),lon:n(b.lon,6),acc:n(b.acc,1),alt:n(b.alt,1),altAcc:n(b.altAcc,1)});const ok=keep();stop(`Done. ${name}: ${grade(b.acc)}, within about ${Math.round(b.acc)} metres.${ok?' Saved on this phone.':' This browser could not save it, so copy your results before closing.'}`)};
+  const twin=mine.find(x=>x.id!==i&&(!spotOf(x.id)[2]||spotOf(x.id)[2]!==spotOf(i)[2])&&metres(x,b)<9&&(x.alt==null||b.alt==null||Math.abs(x.alt-b.alt)<3));
+  mine.push({id:i,lat:n(b.lat,6),lon:n(b.lon,6),acc:n(b.acc,1),alt:n(b.alt,1),altAcc:n(b.altAcc,1)});const ok=keep();stop(`Done. ${name}: ${grade(b.acc)}, within about ${Math.round(b.acc)} metres.${ok?' Saved on this phone.':' This browser could not save it, so copy your results before closing.'}${twin?` It’s almost the same position as ${spotOf(twin.id)[1]}, so your phone may not have caught up. Wait 20 seconds, tap Clear, then record again.`:''}`)};
  const tick=()=>{const now=Date.now(),t=now-began,a=got.length?Math.min(...got.map(x=>x.acc)):Infinity;
   if(a<best-.5){best=a;better=now}
   if(t>=60000||t>=10000&&best<=10&&now-better>=5000||t>=20000&&best<=25&&now-better>=8000)return save();
