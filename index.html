@@ -67,7 +67,7 @@ a{color:inherit}footer{border-top:1px solid var(--line)}
 <div id="gsay"><b id="gdist"></b><span id="gdir"></span></div><p id="gnote"></p>
 <div class="gnav"><p id="gstep" aria-live="polite"></p><div><button type="button" id="gback">Back</button><button type="button" id="gnext">Next step</button></div></div></dialog>
 <dialog id="rec" aria-labelledby="rech"><div class="navtop"><h2 id="rech">Organizer: record rooms</h2><button type="button" id="recx">Close</button></div><div class="navin">
-<p>Stand at the door of a room, hold the phone still and tap Record. It takes 15 to 30 seconds.</p><p class="small">Check the door sign first. Talks come from the MASCON schedule copied on December 26, so rooms and times may have changed.</p><button type="button" id="rgps" class="wide" style="background:var(--act);color:var(--actink)">Turn on GPS</button><p id="rnow" style="margin-top:10px">GPS is off.</p><p><strong id="recn"></strong></p><p class="flag" id="recmsg" role="status">On iPhone: Settings, Privacy &amp; Security, Location Services, Safari Websites. Choose While Using the App and turn on Precise Location.</p>
+<p>Stand at the door of a room, tap Record and hold the phone still until it says it’s done. It takes 20 to 60 seconds and saves by itself.</p><p class="small">Check the door sign first. Talks come from the MASCON schedule copied on December 26, so rooms and times may have changed.</p><button type="button" id="rgps" class="wide" style="background:var(--act);color:var(--actink)">Turn on GPS</button><p id="rnow" style="margin-top:10px">GPS is off.</p><p><strong id="recn"></strong></p><p class="flag" id="recmsg" role="status">On iPhone: Settings, Privacy &amp; Security, Location Services, Safari Websites. Choose While Using the App and turn on Precise Location.</p>
 <h3>1. Record each spot</h3>
 <ul id="reclist"></ul><h3>2. Record walks</h3><p>Pick two spots on the same floor, tap Start, then walk the middle of the hallway at a normal pace. Keep the screen on.</p>
 <label>From<select id="wfrom"></select></label><label>To<select id="wto"></select></label><button type="button" id="wgo" class="wide">Start walk</button><ul id="wlist"></ul>
@@ -287,10 +287,17 @@ $('rshare').onclick=async()=>{
 };
 function endRec(){if(recWatch!=null)navigator.geolocation.clearWatch(recWatch);clearTimeout(recTimer);recWatch=recTimer=recId=null;letSleep()}
 function record(i){
- const got=[],name=spotOf(i)[1];recId=i;stayOn();drawRec();$('recmsg').textContent=`Recording ${name}. Hold still for 15 to 30 seconds.`;
+ const got=[],name=spotOf(i)[1];recId=i;stayOn();drawRec();$('recmsg').textContent=`Recording ${name}. Hold still.`;
  const stop=m=>{endRec();$('recmsg').textContent=m;drawRec()};
- const began=Date.now(),done=()=>{if(Date.now()-began<29000&&!(got.length&&Math.min(...got.map(x=>x.acc))<=10)){$('recmsg').textContent=`Getting a better reading for ${name}. Hold still a little longer.`;recTimer=setTimeout(done,15000);return}if(!got.length)return stop('No location came through. Try again.');const b=blend(got),n=(x,d)=>x==null?null:+x.toFixed(d);
-  mine.push({id:i,lat:n(b.lat,6),lon:n(b.lon,6),acc:n(b.acc,1),alt:n(b.alt,1),altAcc:n(b.altAcc,1)});const ok=keep();stop(`${name}: ${grade(b.acc)}, within about ${Math.round(b.acc)} metres.${ok?'':' This browser could not save it, so copy your results before closing.'}`)};recTimer=setTimeout(done,15000);
+ // Phones get more precise over time. Stop once the reading is good and no longer improving. A weak one gets the full minute.
+ const began=Date.now();let best=Infinity,better=began;
+ const save=()=>{if(!got.length)return stop('No location came through. Try again.');const b=blend(got),n=(x,d)=>x==null?null:+x.toFixed(d);
+  mine.push({id:i,lat:n(b.lat,6),lon:n(b.lon,6),acc:n(b.acc,1),alt:n(b.alt,1),altAcc:n(b.altAcc,1)});const ok=keep();stop(`Done. ${name}: ${grade(b.acc)}, within about ${Math.round(b.acc)} metres.${ok?' Saved on this phone.':' This browser could not save it, so copy your results before closing.'}`)};
+ const tick=()=>{const now=Date.now(),t=now-began,a=got.length?Math.min(...got.map(x=>x.acc)):Infinity;
+  if(a<best-.5){best=a;better=now}
+  if(t>=60000||t>=20000&&(best<=5||best<=10&&now-better>=10000))return save();
+  $('recmsg').textContent=`Recording ${name}, ${Math.round(t/1000)} seconds. ${got.length?`Within about ${Math.round(a)} m so far.`:'Finding you…'} Hold still.`;recTimer=setTimeout(tick,2000)};
+ recTimer=setTimeout(tick,2000);
  recWatch=watch(x=>got.push(x),e=>{if(recId===i&&!(e?.code===3&&got.length))stop(GEOERR(e))});
 }
 $('reclist').onclick=e=>{const d=e.target.dataset;if(d.rec&&!recId&&!trek)record(d.rec);if(d.clear){mine=mine.filter(x=>x.id!==d.clear);keep();drawRec()}};
