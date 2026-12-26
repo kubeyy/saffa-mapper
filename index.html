@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Saffa mapper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Saffa mapper">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a11);--ink:light-dark(#2a0c17,#fbeaf0);--soft:light-dark(#fbe6ec,#35131f);--line:light-dark(#c98fa1,#7d4356);--band:light-dark(#8e1238,#5c0b24);--act:light-dark(#8e1238,#ffc6d5);--actink:light-dark(#fff,#3a0717);--sky:light-dark(#bfe6f5,#174657);--mute:light-dark(#6d4452,#d3a9b7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding:24px max(16px,calc((100vw - 1160px)/2))}
+header{background:var(--band);color:#fff}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px}h3{font-size:20px;line-height:1.25;margin:4px 0}
+p{margin:0 0 10px;max-width:66ch}header p{margin:0}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 20px}legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}.row select{flex:2}.row input{flex:1}
+select,input,textarea,button{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+textarea{width:100%;display:block}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid #2592b8;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button[aria-pressed=true]{background:var(--sky);border-color:var(--ink)}
+#go{width:100%;background:var(--act);color:var(--actink);border:0;font-size:18px;min-height:54px}button:disabled{opacity:.6;cursor:wait}
+.small{font-size:14px;color:var(--mute)}
+.empty{background:var(--soft);border-radius:14px;padding:32px 24px}.empty b{display:block;font-size:64px;line-height:1;font-weight:800;color:var(--act)}
+.tick{background:var(--soft);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.when{background:var(--band);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-weight:600}
+.body{padding:14px 18px}ul{list-style:none;margin:10px 0 0;padding:0}li{border-top:1px dashed var(--line);padding:8px 0}
+.rem{background:var(--sky);border-radius:14px;padding:16px 18px;margin-bottom:16px}.rem p{margin:0}
+.ev{display:flex;gap:14px;padding:10px 18px;margin-bottom:16px;border:1px dashed var(--line);border-radius:14px}.ev span:first-child{flex:none;width:5em;font-weight:600}.flag{background:var(--sky);border-radius:8px;padding:8px 12px}.talk{background:var(--soft);border-radius:14px;padding:18px;margin-bottom:28px}.talk p:last-child{margin:10px 0 0}#mic{width:100%;background:var(--act);color:var(--actink);border:0}#mic.on{background:var(--sky);color:var(--ink)}#typed:not([hidden]){display:flex;gap:8px;margin-top:8px}#say{flex:1}#log{max-height:300px;overflow-y:auto}#log p{padding:9px 13px;border-radius:12px;background:var(--bg);margin:0 24px 8px 0}#log p.me{background:var(--sky);margin:0 0 8px 24px}
+.swap{width:100%;text-overflow:ellipsis}
+#nav,#rec{border:0;padding:0;width:min(640px,100vw);max-width:none;max-height:100dvh;height:min(100dvh,900px);background:var(--bg);color:var(--ink);border-radius:14px}#nav::backdrop,#rec::backdrop{background:#000a}
+#guide{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#8e1238;color:#fff;transition:background .4s}#guide[open]{display:flex;flex-direction:column}#guide.on{background:#2c7a3f}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px}.gtop strong{display:block;font-size:22px;line-height:1.2}.gtop button,.gnav button{background:transparent;border-color:#fff;color:#fff}
+#gmid{flex:1;min-height:0;display:grid;place-items:center;padding:0 16px}#gring{position:relative;width:min(66vw,40dvh);aspect-ratio:1;border:10px solid #ffffff55;border-radius:50%;transition:transform .25s linear}#gring::before{content:"";position:absolute;top:-22px;left:calc(50% - 17px);width:34px;height:34px;border-radius:50%;background:#fff}#gring svg{position:absolute;inset:17%;width:66%;height:66%}
+#gmap{display:block;width:min(100%,560px);max-height:44dvh;aspect-ratio:4/3;background:var(--soft);border-radius:14px}
+#gring[hidden],#gmapbox[hidden]{display:none!important}#gsay{padding:12px 20px 0;font-size:34px;line-height:1.15;font-weight:600}#gsay span{display:block}#gnote{padding:6px 20px 0;margin:0;font-size:15px}.gnav{padding:14px 16px max(16px,env(safe-area-inset-bottom))}#gstep{font-size:18px;font-weight:600;margin:0 4px 10px}.gnav div{display:flex;gap:8px}.gnav button{flex:1}.gnav #gnext{background:#fff;color:#3a0717;flex:2}
+@media(prefers-reduced-motion:reduce){#guide,#gring{transition:none}}
+#start{width:100%;background:var(--act);color:var(--actink);border:0;min-height:54px;font-size:18px}
+#live{width:100%}#live[aria-pressed=true]{background:var(--sky)}#livebox:not(:empty){margin:10px 0}#livebox button{margin:0 8px 8px 0}#nfl{margin-top:12px}#nfl[hidden]{display:none}
+.spot{display:flex;justify-content:space-between;align-items:center;gap:12px}.spot button,.spot>span:last-child{flex:none}.spot small{display:block;font-size:14px;color:var(--mute)}#rout{margin-top:8px}#nav,#rec{overflow-x:clip;overflow-y:auto}#rec h3{margin:28px 0 6px}#rec .wide{width:100%;margin-top:8px}#rec li.fl{font-weight:800;padding-top:18px}#recmsg{position:sticky;top:66px;z-index:1}#rmap svg{display:block;width:100%;aspect-ratio:1;background:var(--soft);border-radius:14px;margin-top:8px}#rmap text{font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);text-anchor:middle}
+@media(max-width:680px){#nav,#rec{width:100vw;height:100dvh;margin:0;border-radius:0}}
+.navtop{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--band);color:#fff;padding:10px 16px}.navtop h2{margin:0}.navtop button{background:transparent;border-color:#fff}
+.navin{padding:16px}.navin label{display:block;font-weight:600;margin-bottom:12px}.navin select{width:100%;display:block;margin-top:4px}.navin .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.chk input{width:22px;height:22px;min-height:0}
+#navmap{display:block;width:100%;aspect-ratio:4/3;background:var(--soft);border-radius:14px;margin:8px 0 12px}
+#navmap text,#gmap text{font-family:inherit;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:var(--bg);stroke-linejoin:round}
+.steps{counter-reset:s;margin:0 0 12px}.steps li{border:0;padding:0 0 8px}.steps button{counter-increment:s;width:100%;text-align:start;display:flex;gap:12px;font-weight:400}.steps button::before{content:counter(s);font-weight:800}.steps button[aria-current]{background:var(--sky);border-color:var(--ink)}
+.go{margin-top:10px}.tick .go{width:100%}
+a{color:inherit}footer{border-top:1px solid var(--line)}
+</style></head><body>
+<header><h1>Saffa mapper</h1><p>Record where each room is, then try the directions.</p></header>
+<main style="display:block"><button type="button" id="org" style="width:100%;min-height:64px;font-size:20px;background:var(--act);color:var(--actink);border:0">Record rooms</button>
+<button type="button" id="find" style="width:100%;min-height:64px;font-size:20px;margin-top:12px">Find a room</button>
+<p class="small" style="margin-top:16px">Recordings are saved on this phone, in this app or browser only. Always open it the same way, and send your results after each floor.</p></main>
+<dialog id="nav" aria-labelledby="navh"><div class="navtop"><h2 id="navh">Find your way</h2><button type="button" id="navx">Close</button></div><div class="navin">
+<button type="button" id="live" aria-pressed="false">Use my location</button><div id="livebox" aria-live="polite"></div>
+<label id="nfl" hidden>Which floor are you on?<select id="nfloor"></select></label>
+<label style="margin-top:12px">Where are you now?<select id="nfrom"></select></label><label>Where are you going?<select id="nto"></select></label>
+<label class="chk"><input type="checkbox" id="nlift">Elevators only, no escalators or stairs</label>
+<div id="navout" aria-live="polite"></div></div></dialog>
+<dialog id="guide" aria-labelledby="gname"><div class="gtop"><div>Finding<strong id="gname"></strong></div><button type="button" id="gx">Close</button></div>
+<div id="gmid"><div id="gring" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M50 90V14M20 44 50 14 80 44"/></svg></div><div id="gmapbox" style="width:100%;display:grid;place-items:center"></div></div>
+<div id="gsay"><b id="gdist"></b><span id="gdir"></span></div><p id="gnote"></p>
+<div class="gnav"><p id="gstep" aria-live="polite"></p><div><button type="button" id="gback">Back</button><button type="button" id="gnext">Next step</button></div></div></dialog>
+<dialog id="rec" aria-labelledby="rech"><div class="navtop"><h2 id="rech">Organizer: record rooms</h2><button type="button" id="recx">Close</button></div><div class="navin">
+<p>Stand at the door of a room, hold the phone still and tap Record. It takes 15 to 30 seconds.</p><button type="button" id="rgps" class="wide" style="background:var(--act);color:var(--actink)">Turn on GPS</button><p id="rnow" style="margin-top:10px">GPS is off.</p><p><strong id="recn"></strong></p><p class="flag" id="recmsg" role="status">On iPhone: Settings, Privacy &amp; Security, Location Services, Safari Websites. Choose While Using the App and turn on Precise Location.</p>
+<h3>1. Record each spot</h3>
+<ul id="reclist"></ul><h3>2. Record walks</h3><p>Pick two spots on the same floor, tap Start, then walk the middle of the hallway at a normal pace. Keep the screen on.</p>
+<label>From<select id="wfrom"></select></label><label>To<select id="wto"></select></label><button type="button" id="wgo" class="wide">Start walk</button><ul id="wlist"></ul>
+<h3>3. Send the results</h3><p>Send often. Until then, they are saved only in this browser.</p><button type="button" id="rshare" class="wide">Send results</button><button type="button" id="rcopy" class="wide">Copy all results</button><textarea id="rout" rows="4" readonly aria-label="Results to copy" hidden></textarea>
+<h3>Map of what’s recorded</h3><label>Floor<select id="rfloor"></select></label><div id="rmap"></div>
+<h3>Add someone else’s results</h3><textarea id="rin" rows="3" aria-label="Paste results here" placeholder="Paste results here"></textarea><button type="button" id="radd" class="wide">Add to this map</button>
+<p class="small" style="margin-top:10px">Location is used only while you record. Nothing leaves this browser until you send or copy it.</p></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ---- Finding the way. Traced from MASCON's printed venue map, in that map's own coordinates. Not to scale.
+// Hyatt second floor comes from the Hyatt floor plan. Nobody has walked these routes yet.
+// id: [x, y, floor, name used in directions, name in the menus (places only)]
+const N={
+ ent:[1085,1325,'Level 1','the Main Entrance','Main Entrance'],lob:[1020,1245,'Level 1','the McCormick Place Lobby','McCormick Place Lobby'],g3:[1370,1285,'Level 1','Gate 3','Gate 3'],
+ hy:[770,1300,'Hyatt lobby','the Hyatt lobby','Hyatt Hotel lobby'],hyb:[640,1375,'Hyatt second floor','the Hyatt Regency Ballrooms','Hyatt Regency Ballrooms (A to E)'],
+ bc:[1240,1205,'Level 1','Grand Ballroom S100BC','S100BC, Grand Ballroom'],s100:[1367,1203,'Level 1','Grand Ballroom S100A','S100A, Grand Ballroom'],
+ s101:[1450,1160,'Level 1','S101','S101'],s102:[1523,1158,'Level 1','S102','S102 (A to D)'],s103:[1597,1156,'Level 1','S103','S103 (A to D)'],s104:[1668,1154,'Level 1','S104','S104'],s105:[1752,1188,'Level 1','S105','S105 (A to D)'],s106:[1850,1285,'Level 1','S106','S106'],
+ m1:[1010,1160,'Level 1','the lobby escalators'],m2:[965,990,'Level 2.5','the escalators'],m3:[970,905,'Level 2.5','the next escalators'],m4:[935,745,'Level 3','the lobby escalators'],
+ e1:[1095,1125,'Level 1','the lobby elevator'],e3:[1082,745,'Level 3','the elevator near Hall A'],
+ c3:[865,685,'Level 3'],hb:[748,690,'Level 3','Hall B','Hall B, Bazaar and Main Stage'],ha:[1200,690,'Level 3','Hall A','Hall A, Prayer'],
+ u3:[945,665,'Level 3','the escalators to Level 4'],u4:[922,500,'Level 4','the escalators to Level 3'],
+ l2:[790,945,'Level 2','the elevator near Hall B'],l3:[783,650,'Level 3','the elevator near Hall B'],l4:[780,480,'Level 4','the elevator'],l5:[785,320,'Level 5','the elevator'],
+ c4:[850,475,'Level 4'],n426:[690,525,'Level 4','N426','N426, Youth'],n427:[390,538,'Level 4','N427','N427, MUHSEN'],
+ yy:[950,520,'Level 4','the Young Youth rooms','Young Youth, Level 4 (S401 to S406)'],w4:[857,445,'Level 4','the escalators to Level 5'],w5:[832,328,'Level 5','the escalators to Level 4'],y5:[950,345,'Level 5','the Young Youth rooms','Young Youth, Level 5 (S501 to S505)'],
+ b3:[615,760,'Level 3','the Hall B escalators'],b2:[640,912,'Level 2','the escalators to Level 3'],c2:[690,945,'Level 2'],day:[550,960,'Level 2','Daycare','Daycare (N226 to N231)'],
+ d2:[612,985,'Level 2','the escalators to Level 1'],d1:[648,1108,'North Level 1','the escalators'],sch:[588,1135,'North Level 1','School','School (N126 to N140)']};
+const W='ent-lob ent-g3 lob-hy lob-m1 lob-bc m1-e1 e1-bc g3-bc g3-s100 bc-s100 s100-s101 s101-s102 s102-s103 s103-s104 s104-s105 s105-s106 m2-m3 m4-c3 m4-u3 m4-e3 m4-ha e3-ha e3-c3 c3-hb c3-ha c3-u3 c3-l3 l3-hb hb-b3 u4-c4 u4-yy c4-l4 c4-n426 n426-n427 c4-yy c4-w4 w4-l4 w5-l5 w5-y5 l5-y5 l2-c2 b2-c2 c2-day c2-d2 b2-d2 d2-day d1-sch',
+ X='m1-m2 m3-m4 u3-u4 w4-w5 b3-b2 d2-d1 hy-hyb',L='e1-e3 l2-l3 l3-l4 l4-l5 hy-hyb';
+const EDGE=[[W,'walk'],[X,'esc'],[L,'lift']].flatMap(([t,k])=>t.split(' ').map(e=>[...e.split('-'),k]));
+const roomAt=r=>{const m=/S(\d{3})\s*(BC)?/.exec(r);return m?m[1]==='100'?(m[2]?'bc':'s100'):N['s'+m[1]]?'s'+m[1]:'':/^Hyatt.*Ballroom/.test(r)?'hyb':/Hall A/.test(r)?'ha':/Hall B/.test(r)?'hb':/N426/.test(r)?'n426':''};
+const goBtn=(to,at='')=>to?`<button type="button" class="go" data-go="${to}" data-at="${at}">Take me there</button>`:'';
+function route(a,b,lift){
+ const best={[a]:0},prev={},open=new Set([a]);
+ while(open.size){const n=[...open].sort((x,y)=>best[x]-best[y])[0];open.delete(n);if(n===b)break;
+  for(const[p,q,k]of EDGE){if(p!==n&&q!==n||lift&&k==='esc')continue;const o=p===n?q:p,c=best[n]+Math.hypot(N[n][0]-N[o][0],N[n][1]-N[o][1])+(k==='lift'?250:0);
+   if(!(best[o]<=c)){best[o]=c;prev[o]=[n,k];open.add(o)}}}
+ if(best[b]===undefined)return null;
+ const path=[[b]];while(path[0][0]!==a){const[n,k]=prev[path[0][0]];path[0][1]=k;path.unshift([n])}
+ // Join edges of the same kind into one step.
+ const steps=[];
+ for(let i=1;i<path.length;i++){const k=path[i][1],l=steps.at(-1);if(l?.k===k&&k!=='esc')l.ids.push(path[i][0]);else steps.push({k,ids:[path[i-1][0],path[i][0]]})}
+ for(const s of steps){const z=s.ids.at(-1),y=s.ids[0],mid=s.ids.slice(1,-1).filter(i=>N[i][4]).map(i=>N[i][3]);
+  s.t=s.k==='walk'?`Walk to ${N[z][3]}.${mid.length?` You pass ${mid.length>1?mid.slice(0,-1).join(', ')+' and '+mid.at(-1):mid[0]}.`:''}`
+   :`Take the ${s.k==='esc'?'escalators':'elevator'} ${y==='hyb'||y!=='hy'&&N[z][1]>N[y][1]?'down':'up'} to ${z==='hy'||z==='hyb'?'the ':''}${N[z][2]}.${z==='hyb'?' Follow the signs to the ballrooms.':''}`}
+ return steps;
+}
+const box=(t,big,...p)=>({t,big,p});
+const row=(names,y0,y1,b0,b1)=>{let u=0;return names.map(([t,n])=>{const a=u/12,b=(u+=n)/12,tx=v=>932+748*v,ty=v=>y0+(y1-y0)*v,bx=v=>957+751*v,by=v=>b0+(b1-b0)*v;return box(t,0,tx(a),ty(a),tx(b),ty(b),bx(b),by(b),bx(a),by(a))})};
+const FLOOR=['765,268 928,262 952,338 770,352','700,440 935,438 965,532 735,540','735,608 1170,604 1230,752 775,768','870,815 995,815 1015,900 1160,897 1185,995 915,1005','505,880 800,875 828,990 550,1000','532,1005 800,1005 833,1172 588,1180','915,1080 1125,1090 1168,1186 1425,1183 1412,1120 1700,1116 1722,1166 1790,1165 1822,1260 1885,1257 1890,1312 1800,1312 1720,1228 1440,1232 1468,1340 940,1345 930,1312 800,1312 800,1275 915,1275'];
+const ROOMS=[box('Hall B',1,163,608,735,592,778,765,207,780),box('Hall A',1,1170,578,1772,563,1840,752,1230,762),box('N427',0,256,438,485,435,502,528,282,533),box('N426',0,487,434,707,427,730,512,505,527),
+ ...row([['S501',3],['S502',2],['S503',2],['S504',3],['S505',2]],252,228,340,320),...row([['S401',3],['S402',2],['S403',2],['S404',3],['S405',2]],418,396,512,490),box('S406',0,1680,366,1768,366,1808,488,1710,490),
+ box('Daycare',0,270,895,528,888,548,998,297,1002),box('School',0,306,1075,560,1070,586,1175,327,1180),box('Hyatt',1,518,1265,800,1262,838,1422,560,1426),
+ box('S100BC',0,1126,1033,1250,1030,1297,1183,1168,1186),box('S100A',0,1252,1030,1376,1026,1422,1180,1299,1183),box('S101',0,1378,1024,1452,1023,1485,1120,1412,1121),box('S102',0,1452,1023,1525,1022,1560,1119,1485,1120),box('S103',0,1525,1022,1600,1021,1632,1118,1560,1119),box('S104',0,1600,1021,1670,1020,1702,1117,1632,1118),box('S105',0,1690,1070,1757,1066,1788,1160,1718,1164),box('S106',0,1790,1165,1858,1162,1890,1255,1822,1260)];
+let way=[],at=-1;
+function drawMap(){
+ const all=way.flatMap(s=>s.ids),ids=at<0?all:way[at].ids,xs=ids.map(i=>N[i][0]),ys=ids.map(i=>N[i][1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const w=Math.max(640,x1-x0+300,(y1-y0+260)*4/3),hh=w*.75,vx=(x0+x1)/2-w/2,vy=(y0+y1)/2-hh/2,u=w/343,fs=12*u;
+ const pts=a=>a.map(i=>N[i][0]+','+N[i][1]).join(' '),end=N[all.at(-1)],beg=N[all[0]],xy=p=>p.join(' ').replace(/(\S+) (\S+)/g,'$1,$2');
+ return`<svg id="navmap" role="img" aria-label="Map of the route. The steps below say the same thing." viewBox="${vx} ${vy} ${w} ${hh}">`+
+  FLOOR.map(p=>`<polygon points="${p}" style="fill:var(--bg);stroke:var(--line)" stroke-width="${u}"/>`).join('')+
+  ROOMS.map(b=>`<polygon points="${xy(b.p)}" style="fill:var(--sky);stroke:var(--line)" stroke-width="${u}"/>`).join('')+
+  EDGE.filter(e=>e[2]!=='walk'&&e[0]!=='hy').map(([a,b,k])=>`<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" style="stroke:var(--mute)" stroke-width="${3*u}"${k==='esc'?` stroke-dasharray="${2*u} ${2*u}"`:''}/>`).join('')+
+  ROOMS.filter(b=>b.big||w<1000).map(b=>{const m=k=>(b.p[k]+b.p[k+2]+b.p[k+4]+b.p[k+6])/4;return`<text x="${m(0)}" y="${m(1)}" font-size="${b.big?fs:Math.min(fs,28)}" stroke-width="${2*u}">${b.t}</text>`}).join('')+
+  `<polyline points="${pts(all)}" fill="none" style="stroke:var(--act)" stroke-opacity="${at<0?1:.35}" stroke-width="${5*u}" stroke-linejoin="round" stroke-linecap="round"/>`+
+  (at<0?'':`<polyline points="${pts(ids)}" fill="none" style="stroke:var(--act)" stroke-width="${6*u}" stroke-linejoin="round" stroke-linecap="round"/>`)+
+  `<circle cx="${beg[0]}" cy="${beg[1]}" r="${7*u}" style="fill:var(--bg);stroke:var(--act)" stroke-width="${3*u}"/><circle cx="${end[0]}" cy="${end[1]}" r="${8*u}" style="fill:var(--act);stroke:var(--bg)" stroke-width="${2*u}"/>`+
+  `<text x="${beg[0]}" y="${beg[1]+17*u}" font-size="${fs}" stroke-width="${3*u}">Start</text><text x="${end[0]}" y="${end[1]-16*u}" font-size="${fs}" stroke-width="${3*u}">End</text></svg>`;
+}
+function drawNav(){
+ const a=$('nfrom').value,b=$('nto').value,lift=$('nlift').checked,o=$('navout');
+ if(a===b){way=[];o.innerHTML='<div class="empty"><h3>You’re already there.</h3><p>Pick a different place to get directions.</p></div>';return}
+ const r=route(a,b,lift);
+ if(!r){way=[];o.innerHTML='<div class="empty"><h3>No elevator route on the map</h3><p>The venue map doesn’t show an elevator for this trip. Ask MASCON staff for the step-free way.</p></div>';return}
+ way=r;if(at>=way.length)at=-1;
+ o.innerHTML='<button type="button" id="start">Guide me there</button>'+drawMap()+`<ol class="steps" style="list-style:none;padding:0">${way.map((s,i)=>`<li><button type="button" data-step="${i}"${i===at?' aria-current="step"':''}><span>${esc(s.t)}</span></button></li>`).join('')}</ol>`+
+  (b==='yy'||b==='y5'?'<p class="flag">Young Youth uses rooms on Levels 4 and 5. Ask at check-in which room you need.</p>':'')+
+  '<p class="small">Tap a step to zoom in, and tap it again to see the whole route. Based on the printed venue map, which is not to scale. These routes have not been walked and checked yet, so follow the signs in the building.</p>';
+}
+// ---- Phone location. A browser gives latitude, longitude and sometimes altitude, but never a floor.
+// Spots people can record: [id, name, place in N]. The last two have no directions yet.
+const SPOTS=[['ent','Main Entrance','ent'],['lob','McCormick Place Lobby','lob'],['g3','Gate 3','g3'],['s100','S100A','s100'],['bc','S100BC','bc'],['s101','S101','s101'],['s102a','S102A','s102'],['s102bc','S102BC','s102'],['s102d','S102D','s102'],['s103abc','S103ABC','s103'],['s103d','S103D','s103'],['s104','S104','s104'],['s105a','S105A','s105'],['s105bc','S105BC','s105'],['s105d','S105D','s105'],['s106','S106','s106'],
+ ['m1','Lobby escalators, Level 1','m1'],['e1','Lobby elevator, Level 1','e1'],['m4','Lobby escalators, Level 3','m4'],['e3','Elevator near Hall A, Level 3','e3'],['ha','Hall A door','ha'],['hb','Hall B door','hb'],['b3','Hall B escalators, Level 3','b3'],['l3','Elevator near Hall B, Level 3','l3'],
+ ['u4','Top of escalators, Level 4','u4'],['n426','N426','n426'],['n427','N427','n427'],['yy','Young Youth, Level 4','yy'],['y5','Young Youth, Level 5','y5'],['day','Daycare','day'],['b2','Escalators by Daycare, Level 2','b2'],['sch','School','sch'],['d1','Escalators by School, Level 1','d1'],
+ ['hy','Hyatt Hotel lobby','hy'],['hyab','Hyatt Ballroom AB','hyb'],['hycde','Hyatt Ballrooms CDE','hyb'],['hyde','Hyatt Hyde Park Room',''],['grant','Hyatt Grant Room','']];
+// Readings collected in the building: {id, lat, lon, acc, alt, altAcc}. Paste results from the Record rooms screen here.
+const GPS=[];
+let mine=[];try{const x=JSON.parse(localStorage.getItem('saffa.spots'));if(Array.isArray(x))mine=x}catch{}
+// Hallway walks between two spots: {from, to, pts:[[lat, lon, acc, alt or null]]}
+let walks=[];try{const x=JSON.parse(localStorage.getItem('saffa.walks'));if(Array.isArray(x))walks=x}catch{}
+const spots=()=>[...GPS,...mine].filter(s=>s.acc<=50&&spotOf(s.id)),spotOf=i=>SPOTS.find(s=>s[0]===i);
+const metres=(a,b)=>Math.hypot((a.lat-b.lat)*111320,(a.lon-b.lon)*111320*Math.cos(a.lat*Math.PI/180));
+const GEOERR=e=>e?.code===1?'Location is blocked. Allow it for this site in your browser settings.':e?.code===3?'Your phone took too long to find itself. Try again near a window.':'Your phone could not find its location here.';
+// Combine readings, trusting the precise ones more.
+function blend(list){
+ const best=Math.min(...list.map(x=>x.acc)),ok=list.filter(x=>x.acc<=best*2),avg=(l,k,e)=>{let s=0,t=0;for(const x of l){const w=1/Math.max(x[e],1)**2;s+=x[k]*w;t+=w}return s/t},hi=ok.filter(x=>x.alt!=null&&x.altAcc>0);
+ // Phone errors repeat from one reading to the next, so averaging does not earn a smaller error than the best reading.
+ return{lat:avg(ok,'lat','acc'),lon:avg(ok,'lon','acc'),acc:best,alt:hi.length?avg(hi,'alt','altAcc'):null,altAcc:hi.length?Math.min(...hi.map(x=>x.altAcc)):null};
+}
+const read=({coords:c})=>({lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude??null,altAcc:c.altitudeAccuracy??null,t:Date.now()});
+function watch(ok,bad){if(!navigator.geolocation){bad();return null}return navigator.geolocation.watchPosition(p=>ok(read(p)),bad,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+// How likely each recorded place is, given where the phone thinks it is.
+function guess(me,floor){
+ const by=new Map();
+ for(const s of spots()){const d=spotOf(s.id);if(!d?.[2]||floor&&N[d[2]][2]!==floor)continue;
+  const m=metres(me,s),v=me.acc**2+s.acc**2;let e=m*m/v;
+  if(me.alt!=null&&s.alt!=null)e+=(me.alt-s.alt)**2/(me.altAcc**2+s.altAcc**2);
+  if(!by.has(s.id)||by.get(s.id).e>e)by.set(s.id,{id:s.id,node:d[2],name:d[1],m,e,near:m<=me.acc+s.acc+15})}
+ const l=[...by.values()].filter(x=>x.near).sort((a,b)=>a.e-b.e),t=l.reduce((n,x)=>n+Math.exp(-x.e/2),0);
+ // Sections of one room (S102A, S102D) count together. The name stays exact only when one section clearly wins.
+ const out=new Map();for(const x of l){const q=t?Math.exp(-x.e/2)/t:0,o=out.get(x.node);if(o)o.p+=q;else out.set(x.node,{...x,p:q,own:q})}
+ return[...out.values()].map(x=>({...x,name:x.own>=.7||!N[x.node][4]?x.name:N[x.node][3]})).sort((a,b)=>b.p-a.p);
+}
+// Until every place on the map is recorded, a missing one could be the right answer, so never choose for the person.
+const complete=()=>{const have=new Set(spots().map(s=>spotOf(s.id)?.[2]));return Object.keys(N).every(n=>!N[n][4]||have.has(n))};
+let watchId=null,seen=[],liveOn=false;
+function liveSay(x){if($('livebox').innerHTML!==x){$('livebox').innerHTML=x}}
+function stopLive(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null;liveOn=false;seen=[];$('live').setAttribute('aria-pressed','false');$('live').textContent='Use my location';$('nfl').hidden=true;$('nfloor').value='';liveSay('')}
+function setFrom(n){if($('nfrom').value===n)return;$('nfrom').value=n;at=-1;drawNav()}
+function locate(){
+ if(!seen.length)return;
+ const now=Date.now();seen=seen.filter((x,i)=>i===seen.length-1||now-x.t<8000);
+ const me=blend(seen),near=`Your phone is accurate to about ${Math.round(me.acc)} metres right now.`;
+ if(!spots().length)return liveSay(`<p class="flag">${near} No rooms have been recorded yet, so pick where you are below.</p>`);
+ const g=guess(me,$('nfloor').value),top=g[0];
+ if(!top)return liveSay(`<p class="flag">${near} You don’t seem to be near a recorded room${$('nfloor').value?' on that floor':''}. Pick where you are below.</p>`);
+ if(top.p>=.7&&me.acc<=25&&complete()){setFrom(top.node);return liveSay(`<p class="flag">You’re probably near <strong>${top.name}</strong> (${N[top.node][2]}). ${near}</p>`)}
+ const pick=g.slice(0,4),floors=new Set(pick.map(x=>N[x.node][2])).size>1;
+ liveSay(`<p class="flag">${near} ${floors?'It can’t tell which floor you’re on. Choose your floor, or tap':'Tap'} the closest place:</p>${pick.map(x=>`<button type="button" data-here="${x.node}">${x.name}${floors?', '+N[x.node][2]:''}</button>`).join('')}`);
+}
+$('nfloor').innerHTML='<option value="">Not sure</option>'+[...new Set(Object.values(N).map(n=>n[2]))].map(f=>`<option>${f}</option>`).join('');
+$('nfloor').onchange=locate;
+$('live').onclick=()=>{
+ if(liveOn)return stopLive();
+ liveOn=true;seen=[];$('live').setAttribute('aria-pressed','true');$('live').textContent='Stop using my location';$('nfl').hidden=false;liveSay('<p class="flag">Finding you…</p>');
+ watchId=watch(x=>{if(liveOn){seen.push(x);locate()}},e=>{if(liveOn&&!(e?.code===3&&seen.length)){stopLive();liveSay(`<p class="flag">${GEOERR(e)} You can still pick where you are below.</p>`)}});
+};
+$('livebox').onclick=e=>{const n=e.target.closest('[data-here]')?.dataset.here;if(n){setFrom(n);stopLive()}};
+$('nav').addEventListener('close',stopLive);
+// Record rooms: open the site with #record at the end of the address.
+let recId=null,recWatch=null,recTimer=null;
+const grade=a=>a<=10?'Good':a<=25?'Usable':'Weak, try again';
+const HINT={ent:'Front doors into the lobby, next to Gate 3. Not the Hyatt’s doors.',g3:'The Gate 3 doors, right of the Main Entrance.',lob:'Middle of the lobby, before the escalators.'};
+function drawRec(){$('recn').textContent=`${SPOTS.filter(([i])=>spots().some(x=>x.id===i)).length} of ${SPOTS.length} recorded`;let fl='';$('reclist').innerHTML=SPOTS.map(([i,l,n])=>{const f=n?N[n][2]:'Hyatt, other rooms',head=f===fl?'':`<li class="fl">${f}</li>`;fl=f;const m=mine.filter(x=>x.id===i),a=m.length?Math.min(...m.map(x=>x.acc)):0,shipped=GPS.some(x=>x.id===i);
+  return head+`<li class="spot"><span>${l}${HINT[i]?`<small>${HINT[i]}</small>`:''}<small>${m.length?`${grade(a)}: within about ${Math.round(a)} m, ${m.some(x=>x.alt!=null)?'has height':'no height'}`:shipped?'Already in the app':'Not recorded'}</small></span><span>${m.length?`<button type="button" data-clear="${i}" aria-label="Clear ${l}">Clear</button> `:''}<button type="button" data-rec="${i}" aria-label="Record ${l}"${recId||trek?' disabled':''}>${recId===i?'Recording…':'Record'}</button></span></li>`}).join('');
+ $('wlist').innerHTML=walks.map((w,i)=>`<li class="spot"><span>${spotOf(w.from)[1]} to ${spotOf(w.to)[1]}<small>${w.pts.length} points</small></span><button type="button" data-wdel="${i}"${trek?' disabled':''} aria-label="Delete walk ${i+1}">Delete</button></li>`).join('');
+ $('wgo').disabled=!!recId;$('wgo').textContent=trek?'Stop and save walk':'Start walk';$('wfrom').disabled=$('wto').disabled=!!trek;drawReal()}
+const keep=()=>{try{localStorage.setItem('saffa.spots',JSON.stringify(mine));localStorage.setItem('saffa.walks',JSON.stringify(walks));return true}catch{return false}};
+let trek=null,awake=null;
+const stayOn=()=>navigator.wakeLock?.request('screen').then(l=>{awake?.release().catch(()=>{});awake=l}).catch(()=>{}),letSleep=()=>{awake?.release().catch(()=>{});awake=null};
+function endTrek(){if(trek?.id!=null)navigator.geolocation.clearWatch(trek.id);trek=null;letSleep()}
+function stopTrek(){
+ const t=trek;endTrek();if(!t)return;
+ if(t.pts.length<3)$('recmsg').textContent='Not enough location points came through, so that walk wasn’t saved. Try again.';
+ else{walks.push({from:t.from,to:t.to,pts:t.pts});$('recmsg').textContent=`Walk saved with ${t.pts.length} points.${keep()?'':' This browser could not store it, so send your results before closing.'}`}
+ drawRec();
+}
+function startTrek(){
+ const from=$('wfrom').value,to=$('wto').value,a=spotOf(from),b=spotOf(to),fa=N[a[2]]?.[2],fb=N[b[2]]?.[2];
+ if(from===to)return $('recmsg').textContent='Pick two different spots.';
+ if(fa!==fb)return $('recmsg').textContent='Those spots are on different floors. Record each floor as its own walk, up to the escalators or elevator.';
+ const t=trek={from,to,pts:[],id:null};stayOn();drawRec();$('recmsg').textContent=`Walk to ${b[1]} now. Tap Stop when you get there.`;
+ t.id=watch(x=>{if(trek!==t||x.acc>30)return;const l=t.pts.at(-1);if(l&&metres({lat:l[0],lon:l[1]},x)<1.5)return;t.pts.push([+x.lat.toFixed(6),+x.lon.toFixed(6),+x.acc.toFixed(1),x.alt==null?null:+x.alt.toFixed(1)]);$('recmsg').textContent=`Walking to ${b[1]}. ${t.pts.length} points so far. Tap Stop when you get there.`},
+  e=>{if(trek===t&&e?.code!==3){endTrek();$('recmsg').textContent=GEOERR(e);drawRec()}});
+}
+// iPhones stop location when the screen locks or the person switches apps, which would leave a gap.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||!(trek||recId))return;endTrek();endRec();$('recmsg').textContent='The screen turned off or you left this page, so that recording wasn’t saved. Do it again.';drawRec()});
+const results=()=>JSON.stringify({v:1,spots:mine,walks});
+const num=(x,lo,hi)=>typeof x==='number'&&x>=lo&&x<=hi,maybe=x=>typeof x==='number'&&isFinite(x)?x:null;
+function addResults(text){
+ let d;try{d=JSON.parse(text)}catch{return'That text isn’t complete. Copy all of it and try again.'}
+ const sp=(Array.isArray(d)?d:Array.isArray(d?.spots)?d.spots:[]).filter(s=>s&&spotOf(s.id)&&num(s.lat,-90,90)&&num(s.lon,-180,180)&&num(s.acc,0,1e5)).map(s=>({id:s.id,lat:s.lat,lon:s.lon,acc:s.acc,alt:maybe(s.alt),altAcc:maybe(s.altAcc)}));
+ const wk=(Array.isArray(d?.walks)?d.walks:[]).filter(w=>w&&spotOf(w.from)&&spotOf(w.to)&&Array.isArray(w.pts)).map(w=>({from:w.from,to:w.to,pts:w.pts.filter(q=>Array.isArray(q)&&num(q[0],-90,90)&&num(q[1],-180,180)&&num(q[2],0,1e5)).map(q=>[q[0],q[1],q[2],maybe(q[3])])})).filter(w=>w.pts.length>2);
+ const fresh=(have,add)=>{const k=new Set(have.map(x=>JSON.stringify(x)));return add.filter(x=>!k.has(JSON.stringify(x)))},a=fresh(mine,sp),b=fresh(walks,wk);
+ mine.push(...a);walks.push(...b);keep();
+ return sp.length+wk.length?`Added ${a.length} spots and ${b.length} walks.${a.length+b.length<sp.length+wk.length?' Skipped ones you already had.':''}`:'No recordings were found in that text.';
+}
+// Recorded points at their true positions, north at the top.
+function drawReal(){
+ const f=$('rfloor').value,at=i=>spotOf(i)[2]?N[spotOf(i)[2]][2]:'Hyatt, other rooms',by=new Map();
+ for(const s of[...GPS,...mine])if(spotOf(s.id)&&(!f||at(s.id)===f))by.set(s.id,[...(by.get(s.id)||[]),s]);
+ const pts=[...by].map(([i,l])=>({i,...blend(l)})),wk=walks.filter(w=>!f||at(w.from)===f),all=[...pts,...wk.flatMap(w=>w.pts.map(q=>({lat:q[0],lon:q[1]})))];
+ if(!all.length)return $('rmap').innerHTML='<p class="small">Nothing recorded here yet.</p>';
+ const o=all[0],X=q=>(q.lon-o.lon)*111320*Math.cos(o.lat*Math.PI/180),Y=q=>-(q.lat-o.lat)*111320,xs=all.map(X),ys=all.map(Y),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2,w=Math.max(40,(Math.max(...xs)-Math.min(...xs))*1.3,(Math.max(...ys)-Math.min(...ys))*1.3),u=w/343,ft=[25,50,100,200,500,1000,2000,5000].filter(n=>n/3.281<w*.45).at(-1)||25,L=ft/3.281,bx=mx-w/2+14*u,b=my+w/2-14*u;
+ $('rmap').innerHTML=`<svg role="img" aria-label="Map of ${pts.length} recorded spots and ${wk.length} walks" viewBox="${mx-w/2} ${my-w/2} ${w} ${w}">`+
+  pts.map(q=>`<circle cx="${X(q)}" cy="${Y(q)}" r="${q.acc}" style="fill:var(--sky)" opacity=".45"/>`).join('')+
+  wk.map(k=>`<polyline points="${k.pts.map(q=>{const z={lat:q[0],lon:q[1]};return X(z)+','+Y(z)}).join(' ')}" fill="none" style="stroke:var(--act)" stroke-width="${3*u}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')+
+  pts.map(q=>`<circle cx="${X(q)}" cy="${Y(q)}" r="${5*u}" style="fill:var(--ink)"/><text x="${X(q)}" y="${Y(q)-9*u}" font-size="${12*u}" stroke-width="${3*u}">${spotOf(q.i)[1].split(',')[0]}</text>`).join('')+
+  `<path d="M${bx} ${b}h${L}" style="stroke:var(--ink)" stroke-width="${3*u}"/><text x="${bx+L/2}" y="${b-7*u}" font-size="${12*u}" stroke-width="${3*u}">${ft} ft</text></svg><p class="small" style="margin-top:8px">North is up. The shaded circles show how far off each spot could be.</p>`;
+}
+for(const k of['wfrom','wto'])$(k).innerHTML=SPOTS.map(([i,l])=>`<option value="${i}">${l}</option>`).join('');$('wto').value='lob';
+$('rfloor').innerHTML='<option value="">All floors</option>'+[...new Set(SPOTS.map(([,,n])=>n?N[n][2]:'Hyatt, other rooms'))].map(f=>`<option>${f}</option>`).join('');$('rfloor').onchange=drawReal;
+$('wgo').onclick=()=>trek?stopTrek():startTrek();
+$('wlist').onclick=e=>{const i=e.target.dataset.wdel;if(i!=null&&!trek){walks.splice(+i,1);keep();drawRec()}};
+$('radd').onclick=()=>{$('recmsg').textContent=addResults($('rin').value.trim());$('rin').value='';drawRec()};
+$('rshare').onclick=async()=>{
+ if(!mine.length&&!walks.length)return $('recmsg').textContent='Nothing to send yet. Record a spot first.';
+ const t=results();try{const file=new File([t],'saffa-rooms.txt',{type:'text/plain'});
+  if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else if(navigator.share)await navigator.share({text:t});else return $('rcopy').click();
+  $('recmsg').textContent='Sent. Your recordings are still saved here too.'}catch(e){if(e?.name!=='AbortError')$('rcopy').click()}
+};
+function endRec(){if(recWatch!=null)navigator.geolocation.clearWatch(recWatch);clearTimeout(recTimer);recWatch=recTimer=recId=null;letSleep()}
+function record(i){
+ const got=[],name=spotOf(i)[1];recId=i;stayOn();drawRec();$('recmsg').textContent=`Recording ${name}. Hold still for 15 to 30 seconds.`;
+ const stop=m=>{endRec();$('recmsg').textContent=m;drawRec()};
+ const began=Date.now(),done=()=>{if(Date.now()-began<29000&&!(got.length&&Math.min(...got.map(x=>x.acc))<=10)){$('recmsg').textContent=`Getting a better reading for ${name}. Hold still a little longer.`;recTimer=setTimeout(done,15000);return}if(!got.length)return stop('No location came through. Try again.');const b=blend(got),n=(x,d)=>x==null?null:+x.toFixed(d);
+  mine.push({id:i,lat:n(b.lat,6),lon:n(b.lon,6),acc:n(b.acc,1),alt:n(b.alt,1),altAcc:n(b.altAcc,1)});const ok=keep();stop(`${name}: ${grade(b.acc)}, within about ${Math.round(b.acc)} metres.${ok?'':' This browser could not save it, so copy your results before closing.'}`)};recTimer=setTimeout(done,15000);
+ recWatch=watch(x=>got.push(x),e=>{if(recId===i&&!(e?.code===3&&got.length))stop(GEOERR(e))});
+}
+$('reclist').onclick=e=>{const d=e.target.dataset;if(d.rec&&!recId&&!trek)record(d.rec);if(d.clear){mine=mine.filter(x=>x.id!==d.clear);keep();drawRec()}};
+$('rcopy').onclick=async()=>{const t=results();$('rout').value=t;$('rout').hidden=false;try{await navigator.clipboard.writeText(t);$('recmsg').textContent=`Copied ${mine.length} spot recordings and ${walks.length} walks.`}catch{$('rout').select();$('recmsg').textContent='Copy the text at the bottom of this screen.'}};
+$('recx').onclick=()=>$('rec').close();$('rec').addEventListener('close',()=>{if(trek)stopTrek();endRec();if(location.hash==='#record')history.replaceState(null,'',location.pathname+location.search)});
+// Live accuracy check. Keeping GPS on while the recorder is open also lets the phone settle on a better fix.
+let gpsId=null;
+function gpsOff(m){if(gpsId!=null)navigator.geolocation.clearWatch(gpsId);gpsId=null;$('rgps').hidden=false;$('rnow').textContent=m}
+$('rgps').onclick=()=>{
+ $('rgps').hidden=true;$('rnow').textContent='Finding you… Tap Allow if your phone asks.';navigator.storage?.persist?.().catch(()=>{});
+ gpsId=watch(x=>{$('rnow').textContent=x.acc>500?'Your phone is only sharing an approximate location. Turn on Precise Location using the steps below.':`GPS now: within about ${Math.round(x.acc)} m (${grade(x.acc)}).${x.alt==null?' No height reading.':''}`},e=>{if(e?.code!==3)gpsOff(GEOERR(e))});
+};
+$('rec').addEventListener('close',()=>gpsOff('GPS is off.'));
+const recOpen=()=>{if(location.hash==='#record'&&!$('rec').open){drawRec();$('rec').showModal()}};addEventListener('hashchange',recOpen);$('org').onclick=()=>{if(location.hash==='#record')recOpen();else location.hash='record'};
+// ---- Arrow guidance. It points at the next recorded spot on the route, in a straight line, and never through a floor change.
+let G=null;
+const turn=(a,b)=>((b-a)%360+540)%360-180;
+const bearing=(a,b)=>(Math.atan2((b.lon-a.lon)*Math.cos(a.lat*Math.PI/180),b.lat-a.lat)*180/Math.PI+360)%360;
+const feet=m=>{const f=m*3.281;return f<50?Math.max(5,Math.round(f/5)*5):f<200?Math.round(f/10)*10:Math.round(f/50)*50};
+const placeOf=n=>{const l=spots().filter(s=>spotOf(s.id)[2]===n);return l.length?blend(l):null};
+const onTurn=e=>{if(!G)return;const c=e.webkitCompassHeading,ang=screen.orientation?.angle??0;
+ if(c!=null&&c>=0)G.head=(c+ang)%360;else if(e.absolute&&e.alpha!=null)G.head=(360-e.alpha+ang)%360;else return;drawGuide()};
+function goStep(i){
+ G.i=Math.max(0,Math.min(G.way.length-1,i));G.w=0;const s=G.way[G.i];
+ G.pts=s.k==='walk'?s.ids.slice(1).map(n=>({n,...placeOf(n)})).filter(x=>x.lat!=null):[];
+ // Without the end of this step recorded, the arrow would stop short or mislead, so show the map.
+ if(G.pts.at(-1)?.n!==s.ids.at(-1))G.pts=[];
+ const w=way,a=at;way=G.way;at=G.i;$('gmapbox').innerHTML=drawMap().replace('id="navmap"','id="gmap"');way=w;at=a;
+ $('gstep').textContent=`Step ${G.i+1} of ${G.way.length}: ${s.t}`;$('gback').disabled=G.i===0;
+ $('gnext').textContent=G.i===G.way.length-1?'I’m here':s.k==='walk'?'Next step':`I’m on ${N[s.ids.at(-1)][2].replace(/^Hyatt/,'the Hyatt')}`;
+ drawGuide();
+}
+function drawGuide(){
+ if(!G)return;const s=G.way[G.i],me=G.me&&Date.now()-G.me.t<20000?G.me:null;let note='',big='',dir='',arrow=false,on=false;
+ if(s.k!=='walk'){const up=/ up to /.test(s.t);big=up?'Go up':'Go down';dir=`to ${N[s.ids.at(-1)][2].replace(/^Hyatt/,'the Hyatt')}`}
+ else if(!G.pts.length)note='The arrow isn’t ready for this part because these spots haven’t been recorded. Follow the map and the signs.';
+ else if(G.err)note=G.err+' Follow the map and the signs.';
+ else if(!me)note='Finding you… Follow the map for now.';
+ else if(me.acc>30)note=`Weak signal: your phone is only accurate to about ${feet(me.acc)} ft here. Follow the map and the signs.`;
+ else{
+  const reach=Math.max(8,Math.min(me.acc,20)),d=G.pts.map(p=>metres(me,p));
+  for(let j=G.w+1;j<d.length;j++)if(d[j]<d[G.w])G.w=j;
+  while(G.w<d.length-1&&d[G.w]<=reach)G.w++;
+  const m=d[G.w],last=G.w===d.length-1;
+  if(last&&m<=reach){big='You’re close';dir=G.i===G.way.length-1?'Look for the room sign':`Look for ${N[s.ids.at(-1)][3]}`;on=true}
+  else{big=`About ${feet(m)} ft`;
+   if(G.head==null)note='Turn on motion and compass access to see the arrow. Follow the map for now.';
+   else{const rel=turn(G.head,bearing(me,G.pts[G.w])),x=Math.abs(rel);arrow=true;on=x<=20;G.rot+=turn(G.rot,rel);$('gring').style.transform=`rotate(${G.rot}deg)`;
+    dir=x<=20?'straight ahead':x>135?'behind you':(x<=60?'slightly ':'')+(rel>0?'to your right':'to your left');
+    note=`Toward ${N[G.pts[G.w].n][3]}. Accurate to about ${feet(me.acc)} ft. The arrow ignores walls, so follow the hallways.`}}
+ }
+ $('gring').hidden=!arrow;$('gmapbox').hidden=arrow;$('guide').className=on?'on':'';
+ for(const[k,v]of[['gdist',big],['gdir',dir],['gnote',note]])if($(k).textContent!==v)$(k).textContent=v;
+}
+function endGuide(){if(!G)return;if(G.id!=null)navigator.geolocation.clearWatch(G.id);clearInterval(G.timer);G.lock?.release?.().catch(()=>{});removeEventListener('deviceorientation',onTurn);removeEventListener('deviceorientationabsolute',onTurn);G=null}
+function startGuide(){
+ if(!way.length)return;stopLive();endGuide();
+ const mineG=G={way,i:0,w:0,pts:[],me:null,head:null,rot:0,err:'',id:null},got=[];
+ $('gname').textContent=$('nto').selectedOptions[0].textContent;$('guide').showModal();goStep(0);
+ // iPhones only show the compass question straight after a tap.
+ const listen=()=>{if(G!==mineG)return;addEventListener('deviceorientationabsolute',onTurn);addEventListener('deviceorientation',onTurn)};
+ const ask=window.DeviceOrientationEvent?.requestPermission;if(ask)ask.call(DeviceOrientationEvent).then(x=>x==='granted'&&listen()).catch(()=>{});else listen();
+ if(spots().length)mineG.id=watch(x=>{if(G!==mineG)return;got.push(x);while(got.length>1&&x.t-got[0].t>4000)got.shift();G.me={...blend(got),t:x.t};G.err='';drawGuide()},e=>{if(G===mineG&&e?.code!==3){G.err=GEOERR(e);drawGuide()}});
+ mineG.timer=setInterval(drawGuide,5000);
+ navigator.wakeLock?.request('screen').then(l=>{if(G===mineG)G.lock=l;else l.release()}).catch(()=>{});
+}
+$('gback').onclick=()=>goStep(G.i-1);$('gnext').onclick=()=>G.i===G.way.length-1?$('guide').close():goStep(G.i+1);
+$('gx').onclick=()=>$('guide').close();$('guide').addEventListener('close',()=>{if(!$('guide').open)endGuide()});
+$('gring').hidden=true;recOpen();
+function openNav(to,from){at=-1;$('nto').value=to||'hb';$('nfrom').value=from||'ent';drawNav();$('nav').showModal();$('nav').scrollTop=0}
+for(const k of['nfrom','nto']){$(k).innerHTML=Object.entries(N).filter(([,n])=>n[4]).map(([i,n])=>`<option value="${i}">${n[4]}</option>`).join('')+(k==='nfrom'?SPOTS.filter(([,,n])=>n&&!N[n][4]).map(([,l,n])=>`<option value="${n}">${l}</option>`).join(''):'');$(k).onchange=()=>{at=-1;if(k==='nfrom')stopLive();drawNav()}}
+$('nlift').onchange=()=>{at=-1;drawNav()};$('navx').onclick=()=>$('nav').close();$('find').onclick=()=>openNav();
+$('navout').onclick=e=>{if(e.target.id==='start')return startGuide();const b=e.target.closest('[data-step]');if(!b)return;const i=+b.dataset.step;at=at===i?-1:i;drawNav();$('navout').querySelector(`[data-step="${i}"]`).focus({preventScroll:true});$('navmap').scrollIntoView({block:'nearest'})};
+}</script></body></html>
